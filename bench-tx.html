@@ -12,7 +12,11 @@ document.getElementById('b').onclick=async()=>{
   if(!window.ethereum){out.textContent='No wallet found. Open in wallet app browser.';return;}
   out.textContent='Connecting…';
   const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
-  out.textContent='Account: '+accounts[0]+'\nSending… approve in wallet.';
+  out.textContent='Account: '+accounts[0]+'\nSwitching to Studionet… approve in wallet.';
+  try{ await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0xf22f'}]}); }
+  catch(e){ if(e.code===4902||/unrecognized|not.*added|unknown/i.test(e.message||'')){ await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0xf22f',chainName:'GenLayer Studio',nativeCurrency:{name:'GEN',symbol:'GEN',decimals:18},rpcUrls:['https://studio.genlayer.com/api'],blockExplorerUrls:['https://explorer-studio.genlayer.com']}]}); } else { throw e; } }
+  const chainId=await window.ethereum.request({method:'eth_chainId'});
+  if(parseInt(chainId,16)!==61999){ out.textContent='Still on chain '+parseInt(chainId,16)+'. Switch to GenLayer Studio (61999) in wallet, then tap Send again.'; return; }
   const { createClient, chains } = await import('https://esm.sh/genlayer-js@2.2.0');
   const client=createClient({chain:chains.studionet, account:accounts[0], provider:window.ethereum});
   const call={address:'0x1c99AF1B3a5731C45684f158a4821c0530c24113', functionName:'rule', args:[id,q,'en'], value:0n}; out.textContent='Estimating fees…'; const fees=await client.estimateTransactionFeesForWrite(call); out.textContent='Sending… approve in wallet.'; const hash=await client.writeContract({...call, fees:{distribution:fees.distribution, feeValue:fees.feeValue}});
