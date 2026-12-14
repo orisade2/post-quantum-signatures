@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Odyssey transaction</title>
+<style>body{font-family:sans-serif;padding:24px;max-width:560px;margin:auto}button{font-size:18px;padding:14px 20px;width:100%}pre{white-space:pre-wrap;word-break:break-all;background:#f2f2f2;padding:12px}</style></head>
+<body><h2 id="t">GenLayer Odyssey</h2><p>Account 0x8b97…db2 on Studionet (61999), tap Send.</p>
+<button id="b">Send transaction</button><pre id="out">Ready.</pre>
+<script type="module">
+const p=new URLSearchParams(location.search);
+const addr=p.get('a'), method=p.get('m'), args=JSON.parse(p.get('args')||'[]');
+document.getElementById('t').textContent=p.get('t')||'GenLayer Odyssey';
+const out=document.getElementById('out');
+document.getElementById('b').onclick=async()=>{
+ try{
+  if(!window.ethereum){out.textContent='No wallet found. Open in wallet app browser.';return;}
+  out.textContent='Connecting…';
+  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+  if(accounts[0].toLowerCase()!=='0x8b9734619fd368721677d4c31520c4b0d9759db2'){out.textContent='Wrong account: '+accounts[0]+' — select 0x8b97…db2';return;}
+  out.textContent='Switching to Studionet… approve in wallet.';
+  try{ await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0xf22f'}]}); }
+  catch(e){ if(e.code===4902||/unrecognized|not.*added|unknown/i.test(e.message||'')){ await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0xf22f',chainName:'GenLayer Studio',nativeCurrency:{name:'GEN',symbol:'GEN',decimals:18},rpcUrls:['https://studio.genlayer.com/api'],blockExplorerUrls:['https://explorer-studio.genlayer.com']}]}); } else { throw e; } }
+  const { createClient, chains } = await import('https://esm.sh/genlayer-js@2.2.0');
+  const client=createClient({chain:chains.studionet, account:accounts[0], provider:window.ethereum});
+  const call={address:addr, functionName:method, args:args, value:0n};
+  out.textContent='Estimating fees…'; const fees=await client.estimateTransactionFeesForWrite(call);
+  out.textContent='Sending… approve in wallet.';
+  const hash=await client.writeContract({...call, fees:{distribution:fees.distribution, feeValue:fees.feeValue}});
+  out.textContent='TX HASH (send this to Iggy):\n'+hash;
+ }catch(e){ out.textContent='Error: '+(e.message||e); }
+};
+</script></body></html>
