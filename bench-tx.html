@@ -15,7 +15,7 @@ document.getElementById('b').onclick=async()=>{
   out.textContent='Account: '+accounts[0]+'\nSending… approve in wallet.';
   const { createClient, chains } = await import('https://esm.sh/genlayer-js@2.2.0');
   const client=createClient({chain:chains.studionet, account:accounts[0], provider:window.ethereum});
-  const hash=await client.writeContract({address:'0x1c99AF1B3a5731C45684f158a4821c0530c24113', functionName:'rule', args:[id,q,'en'], value:0n});
+  const call={address:'0x1c99AF1B3a5731C45684f158a4821c0530c24113', functionName:'rule', args:[id,q,'en'], value:0n}; out.textContent='Estimating fees…'; const fees=await client.estimateTransactionFeesForWrite(call); out.textContent='Sending… approve in wallet.'; const hash=await client.writeContract({...call, fees:{distribution:fees.distribution, feeValue:fees.feeValue}});
   out.textContent='TX HASH (send this to Iggy):\n'+hash;
  }catch(e){ out.textContent='Error: '+(e.message||e); }
 };
