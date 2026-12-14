@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bench transaction</title>
+<style>body{font-family:sans-serif;padding:24px;max-width:560px;margin:auto}button{font-size:18px;padding:14px 20px;width:100%}pre{white-space:pre-wrap;word-break:break-all;background:#f2f2f2;padding:12px}</style></head>
+<body><h2>Settle a debate — The Bench</h2><p>Question: <b id="q"></b></p>
+<p>Account 0x8b97…db2 on Studionet (chain 61999), then tap Send.</p>
+<button id="b">Send transaction</button><pre id="out">Ready.</pre>
+<script type="module">
+const p=new URLSearchParams(location.search); const id=p.get('id'); const q=p.get('q')||'Is a hot dog a sandwich?';
+document.getElementById('q').textContent=q;
+const out=document.getElementById('out');
+document.getElementById('b').onclick=async()=>{
+ try{
+  if(!window.ethereum){out.textContent='No wallet found. Open in wallet app browser.';return;}
+  out.textContent='Connecting…';
+  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+  out.textContent='Account: '+accounts[0]+'\nSending… approve in wallet.';
+  const { createClient, chains } = await import('https://esm.sh/genlayer-js@2.2.0');
+  const client=createClient({chain:chains.studionet, account:accounts[0], provider:window.ethereum});
+  const hash=await client.writeContract({address:'0x1c99AF1B3a5731C45684f158a4821c0530c24113', functionName:'rule', args:[id,q,'en'], value:0n});
+  out.textContent='TX HASH (send this to Iggy):\n'+hash;
+ }catch(e){ out.textContent='Error: '+(e.message||e); }
+};
+</script></body></html>
