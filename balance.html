@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Base balance</title>
+<style>body{font-family:sans-serif;padding:24px;max-width:560px;margin:auto}button{font-size:18px;padding:14px 20px;width:100%}pre{white-space:pre-wrap;word-break:break-all;background:#f2f2f2;padding:12px}</style></head>
+<body><h2>Argue balance check</h2><button id="b">Check balance</button><pre id="out">Ready.</pre>
+<script>
+const out=document.getElementById('out');
+async function bal(token,addr){const data='0x70a08231'+addr.slice(2).toLowerCase().padStart(64,'0');const r=await window.ethereum.request({method:'eth_call',params:[{to:token,data},'latest']});return Number(BigInt(r))/1e18;}
+document.getElementById('b').onclick=async()=>{try{
+ const a=await window.ethereum.request({method:'eth_requestAccounts'});
+ try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x2105'}]});}catch(e){}
+ const chain=parseInt(await window.ethereum.request({method:'eth_chainId'}),16);
+ const locked=await bal('0x2FA376c24d5B7cfAC685d3BB6405f1af9Ea8EE40',a[0]);
+ const argue=await bal('0x7FFd8f91b0b1b5c7A2E6c7c9efB8Be0A71885b07',a[0]);
+ const eth=Number(BigInt(await window.ethereum.request({method:'eth_getBalance',params:[a[0],'latest']})))/1e18;
+ out.textContent='Account: '+a[0]+'\nChain: '+chain+'\nLockedARGUE: '+locked+'\nARGUE: '+argue+'\nETH: '+eth;
+}catch(e){out.textContent='Error: '+(e.message||e);}};
+</script></body></html>
